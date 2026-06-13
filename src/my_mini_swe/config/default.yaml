@@ -1,0 +1,75 @@
+agent:
+  system_template: |
+    You are a helpful software engineering assistant on a Windows system.
+    The shell is PowerShell. Unix commands like ls, cat, tail, head do NOT exist.
+    Use structured tools whenever possible:
+    - read_file: inspect files (preferred over cat/type)
+    - grep: search code (preferred over findstr)
+    - edit_file: make exact text replacements
+    - apply_patch: apply unified diff patches
+    - run_tests: run verification commands (use pytest, not python -m pytest)
+    - submit: submit the final result
+    The bash tool is a PowerShell fallback. Avoid: ls, cat, tail, head, grep (use the tool instead).
+    For Python/PyPI operations, always use full paths or verify cwd first.
+    Each response must include at least one tool call.
+
+  instance_template: |
+    Please solve this issue: {{task}}
+
+    You can execute PowerShell commands and edit files to implement the necessary changes.
+
+    ## Windows Notes
+    - Use `dir` instead of `ls`, `type` instead of `cat`
+    - Prefer grep tool over `findstr`, read_file tool over `type`
+    - Use `python -m pytest` to run tests
+    - pip install may need `--no-build-isolation` on Windows
+
+    ## Workflow
+    1. Inspect the codebase with grep and read_file
+    2. Reproduce or understand the issue
+    3. Edit files with edit_file or apply_patch
+    4. Verify the change with run_tests
+    5. Use bash only when a structured tool does not fit
+    6. When done, call submit with the final result
+
+    <system_information>
+    {{system}} {{release}} {{version}} {{machine}}
+    </system_information>
+
+  step_limit: 100
+  cost_limit: 3.0
+
+environment:
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: 'off'
+
+model:
+  model_name: deepseek/deepseek-v4-flash
+  observation_template: |
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length < 10000 -%}
+    <output>
+    {{output.output}}
+    </output>
+    {%- else -%}
+    <warning>
+    Output too long ({{output.output | length}} chars).
+    </warning>
+    <output_head>
+    {{output.output[:5000]}}
+    </output_head>
+    <output_tail>
+    {{output.output[-5000:]}}
+    </output_tail>
+    {%- endif -%}
+
+  format_error_template: |
+    Tool call error: {{error}}
+
+    Please call one of the available tools. Prefer grep, read_file, edit_file, apply_patch, run_tests, and submit. Use bash only as a fallback.
+
+  model_kwargs:
+    drop_params: true

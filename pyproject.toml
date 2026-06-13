@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-mini-swe"
+dynamic = ["version"]
+description = "我的手敲复现版 mini-swe-agent"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml",
+    "requests",
+    "jinja2",
+    "pydantic>=2.0",
+    "litellm",
+    "tenacity",
+    "rich",
+    "python-dotenv",
+    "typer",
+    "platformdirs",
+]
+
+[project.optional-dependencies]
+benchmark = ["datasets"]
+
+[project.scripts]
+my-mini = "my_mini_swe.run.mini:app"
+my-mini-hello = "my_mini_swe.run.hello_world:app"
+my-mini-benchmark = "my_mini_swe.run.benchmark:app"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = {attr = "my_mini_swe.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["my_mini_swe*"]
+
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

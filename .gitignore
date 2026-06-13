@@ -1,0 +1,33 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Local run outputs and caches
+trajectory.json
+.bench/
+.pytest_cache/
+.ruff_cache/
+.worktrees/
+.publish-source/
+
+# Local tools, datasets, and model weights
+.serena/
+.spec-workflow/
+models/
+downloadData.py
+
+# Secrets and local config
+.env
+.env.*
+*.log
+*.sqlite
+*.db
+
+# Personal notes not needed for source release
+*.txt
+简历-STAR-my-mini-swe.md
